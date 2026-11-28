@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="Awidth=device-width, initial-scale=1.0">
+    <title>Servmed General Trading PLC — Cash Flow & Ledger Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for clean, responsive financial analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+            header, .no-print, #tab-nav-bar, #toast {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800 min-h-screen">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-center py-4 gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-indigo-500/25">
+                        <i class="fa-solid fa-building-columns"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">Servmed General Trading PLC</h1>
+                            <span id="gs-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+                                <i class="fa-brands fa-google-drive"></i> Local Mode
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                            <span>Acct: <strong class="font-semibold text-slate-700">1000701613493</strong> (Commercial Bank)</span>
+                            <span>•</span>
+                            <span class="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">1110-01-01</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                    <button onclick="openAddModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus"></i> Add Transaction
+                    </button>
+                    <button onclick="openCatalogModal()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer" title="Customize Add Transaction Catalog & Settings">
+                        <i class="fa-solid fa-sliders text-indigo-600"></i> <span class="hidden md:inline">Catalog Settings</span>
+                    </button>
+                    <button onclick="openUserSettingsModal()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold px-3.5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer" title="User Profile & Preferences">
+                        <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold flex items-center justify-center">SM</span>
+                        <span id="header-user-name" class="hidden lg:inline max-w-[110px] truncate">User Settings</span>
+                        <i class="fa-solid fa-user-gear text-slate-500 text-xs"></i>
+                    </button>
+                    <button onclick="exportCSV()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer">
+                        <i class="fa-solid fa-file-csv text-emerald-600"></i> <span class="hidden sm:inline">Export CSV</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+            <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-5 shadow-lg shadow-indigo-950/15 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-indigo-500/15 blur-xl"></div>
+                <div class="flex justify-between items-start relative z-10">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Current Bank Balance</p>
+                        <h2 id="kpi-balance" class="text-2xl font-extrabold text-white mt-1 tracking-tight">0.00</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-xs text-indigo-300 flex items-center justify-center border border-white/10">
+                        <i class="fa-solid fa-wallet text-lg"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-indigo-200/80 mt-3 flex items-center gap-1.5 relative z-10">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live <span id="kpi-currency-label">ETB</span> Ledger Position
+                </p>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur-xs rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Cash Inflows</p>
+                        <h2 id="kpi-deposits" class="text-2xl font-extrabold text-emerald-600 mt-1 tracking-tight">0.00</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
+                        <i class="fa-solid fa-arrow-trend-up text-lg"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-500 mt-3">Opening balances & capital injections</p>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur-xs rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Cash Outflows</p>
+                        <h2 id="kpi-withdrawals" class="text-2xl font-extrabold text-rose-600 mt-1 tracking-tight">0.00</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100">
+                        <i class="fa-solid fa-arrow-trend-down text-lg"></i>
+                    </div>
+                </div>
+                <p id="kpi-tx-count" class="text-xs text-slate-500 mt-3">Across 0 recorded transactions</p>
+            </div>
+
+            <div onclick="switchTab('audit')" class="bg-white/90 backdrop-blur-xs rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:border-amber-300 transition-all flex flex-col justify-between cursor-pointer">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Audit & Receipt Status</p>
+                        <h2 id="kpi-missing-invoices" class="text-2xl font-extrabold text-amber-600 mt-1 tracking-tight">0 Alerts</h2>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100">
+                        <i class="fa-solid fa-clipboard-check text-lg"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-amber-700 font-medium mt-3 flex items-center justify-between">
+                    <span>Click to inspect flags</span>
+                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </p>
+            </div>
+        </section>
+
+        <!-- Modern Pill Navigation Tabs -->
+        <div id="tab-nav-bar" class="bg-white/80 backdrop-blur-xs p-1.5 rounded-2xl border border-slate-200/80 shadow-xs flex overflow-x-auto gap-1.5 no-print">
+            <button onclick="switchTab('ledger')" id="tab-ledger" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-xs whitespace-nowrap transition-all cursor-pointer">
+                <i class="fa-solid fa-table-list mr-1.5"></i> Transaction Ledger
+            </button>
+            <button onclick="switchTab('reports')" id="tab-reports" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition-all cursor-pointer">
+                <i class="fa-solid fa-file-lines mr-1.5"></i> Different Reports Hub
+            </button>
+            <button onclick="switchTab('statement')" id="tab-statement" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition-all cursor-pointer">
+                <i class="fa-solid fa-file-invoice-dollar mr-1.5"></i> Cash Flow Statement
+            </button>
+            <button onclick="switchTab('analytics')" id="tab-analytics" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition-all cursor-pointer">
+                <i class="fa-solid fa-chart-pie mr-1.5"></i> Visual Analytics
+            </button>
+            <button onclick="switchTab('audit')" id="tab-audit" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition-all cursor-pointer">
+                <i class="fa-solid fa-shield-halved mr-1.5"></i> Audit & Compliance
+            </button>
+        </div>
+
+        <!-- TAB 1: TRANSACTION LEDGER -->
+        <div id="view-ledger" class="space-y-4">
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div class="lg:col-span-2 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                    <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Search description, category, or ID..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                </div>
+                <div>
+                    <select id="filter-office" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ALL">All Offices</option>
+                        <option value="Liaison Office">Liaison Office</option>
+                        <option value="Parent Company">Parent Company</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="filter-section" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ALL">All Cash Flow Sections</option>
+                        <option value="Operating activities">Operating Activities</option>
+                        <option value="Investing activities">Investing Activities</option>
+                        <option value="Financing activities">Financing Activities</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="filter-invoice" onchange="applyFilters()" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="ALL">All Receipt Statuses</option>
+                        <option value="HAS_INVOICE">Has Invoice / Link</option>
+                        <option value="NO_INVOICE">Missing / No Invoice</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto max-h-[600px]">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                            <tr>
+                                <th class="py-3.5 px-4">#</th>
+                                <th class="py-3.5 px-4">Date</th>
+                                <th class="py-3.5 px-4">Bank & Office</th>
+                                <th class="py-3.5 px-4">Description</th>
+                                <th class="py-3.5 px-4">Category & Section</th>
+                                <th class="py-3.5 px-4 text-right">Deposit</th>
+                                <th class="py-3.5 px-4 text-right">Withdrawal</th>
+                                <th class="py-3.5 px-4 text-right">Balance</th>
+                                <th class="py-3.5 px-4 text-center">Receipt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledger-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+                <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+                    <span id="table-showing-count">Showing 0 entries</span>
+                    <button onclick="resetFilters()" class="text-indigo-600 hover:text-indigo-800 font-medium cursor-pointer">Reset Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: DIFFERENT REPORTS HUB -->
+        <div id="view-reports" class="hidden space-y-6">
+            <div class="bg-white/90 backdrop-blur-xs p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4 no-print">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="selectReportType('executive')" id="rep-btn-executive" class="rep-type-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-xs transition-all cursor-pointer">
+                            <i class="fa-solid fa-briefcase mr-1.5"></i> Executive Summary
+                        </button>
+                        <button onclick="selectReportType('office')" id="rep-btn-office" class="rep-type-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                            <i class="fa-solid fa-building-user mr-1.5"></i> Parent vs. Liaison Office
+                        </button>
+                        <button onclick="selectReportType('monthly')" id="rep-btn-monthly" class="rep-type-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                            <i class="fa-solid fa-calendar-days mr-1.5"></i> Monthly Cash Breakdown
+                        </button>
+                        <button onclick="selectReportType('category')" id="rep-btn-category" class="rep-type-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                            <i class="fa-solid fa-layer-group mr-1.5"></i> Category & Expense Report
+                        </button>
+                        <button onclick="selectReportType('personnel')" id="rep-btn-personnel" class="rep-type-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                            <i class="fa-solid fa-users-gear mr-1.5"></i> Staff & Travel Ledger
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
+                        <button onclick="exportCurrentReportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors cursor-pointer">
+                            <i class="fa-solid fa-download"></i> Export Report CSV
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer">
+                            <i class="fa-solid fa-print"></i> Print / Save PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200/70 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-range text-indigo-600"></i> Report Date Range:
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <label for="report-date-from" class="text-[11px] font-semibold uppercase text-slate-400">From</label>
+                            <input type="date" id="report-date-from" value="2025-04-30" onchange="renderReport(currentReportType)" class="px-3 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="report-date-to" class="text-[11px] font-semibold uppercase text-slate-400">Up To</label>
+                            <input type="date" id="report-date-to" value="2025-12-31" onchange="renderReport(currentReportType)" class="px-3 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <button onclick="resetReportDates()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors cursor-pointer" title="Reset to full ledger period">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Full Period
+                        </button>
+                    </div>
+                    <div id="report-period-badge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200/60 self-start sm:self-auto">
+                        Showing all entries
+                    </div>
+                </div>
+            </div>
+
+            <div id="report-output-container" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm print-shadow-none p-6 sm:p-8 space-y-6"></div>
+        </div>
+
+        <!-- TAB 3: CASH FLOW STATEMENT -->
+        <div id="view-statement" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 max-w-4xl mx-auto">
+                <div class="border-b border-slate-200 pb-4 mb-6 flex flex-col sm:flex-row justify-between sm:items-end gap-2">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">Statement of Cash Flows</h2>
+                        <p class="text-sm text-slate-500">Servmed General Trading PLC • Period: April 30 – July 24, 2025</p>
+                    </div>
+                    <span id="statement-currency-badge" class="text-xs font-medium px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">Currency: ETB</span>
+                </div>
+                <div id="cash-flow-statement-body" class="space-y-6 text-sm"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: VISUAL ANALYTICS -->
+        <div id="view-analytics" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 mb-1">Expenses & Outflows by Category</h3>
+                    <p class="text-xs text-slate-500 mb-4">Top spending categories across all operations</p>
+                    <div class="h-72 relative">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 mb-1">Outflows: Parent Company vs. Liaison Office</h3>
+                    <p class="text-xs text-slate-500 mb-4">Distribution of cash withdrawals by entity</p>
+                    <div class="h-72 relative">
+                        <canvas id="officeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 mb-1">Account Balance Trajectory</h3>
+                <p class="text-xs text-slate-500 mb-4">Running cash balance across recorded ledger entries</p>
+                <div class="h-64 relative">
+                    <canvas id="balanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: AUDIT & COMPLIANCE FLAGS -->
+        <div id="view-audit" class="hidden space-y-4">
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-1"></i>
+                <div>
+                    <h3 class="text-sm font-bold text-amber-900">Automated Ledger Audit Review</h3>
+                    <p class="text-xs text-amber-800 mt-0.5">The system automatically scans for missing receipts ("NO Invoice" or blank links), zero-value transfer rows, and potential accounting misclassifications (e.g., Fixed Assets categorized under Operating Activities).</p>
+                </div>
+            </div>
+            <div id="audit-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+    </main>
+
+    <!-- Add Transaction Modal -->
+    <div id="add-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Record New Transaction</h3>
+                <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="add-tx-form" onsubmit="handleAddTransaction(event)" class="space-y-3 text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="new-date" class="block text-xs font-semibold text-slate-600 mb-1">Date (Calendar)</label>
+                        <input type="date" id="new-date" required value="2025-07-25" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Office</label>
+                        <select id="new-office" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="Parent Company">Parent Company</option>
+                            <option value="Liaison Office">Liaison Office</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">From Bank Account</label>
+                    <div class="flex items-center gap-1.5">
+                        <select id="new-bank" required class="flex-1 px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"></select>
+                        <button type="button" onclick="openCatalogModal('banks')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer" title="Add or delete bank accounts">
+                            <i class="fa-solid fa-gear"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-semibold text-slate-600">Subcategory / Description</label>
+                        <button type="button" onclick="openCatalogModal('descriptions')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer">
+                            <i class="fa-solid fa-pen-to-square mr-0.5"></i> Manage Catalog Items
+                        </button>
+                    </div>
+                    <select id="new-desc-select" onchange="toggleCustomDescInput()" required class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"></select>
+                    <input type="text" id="new-desc-custom" placeholder="Enter custom description..." class="hidden mt-2 w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-semibold text-slate-600">Main Category</label>
+                            <button type="button" onclick="openCatalogModal('categories')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer" title="Manage categories">
+                                Edit
+                            </button>
+                        </div>
+                        <select id="new-cat" required class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Cash Flow Section</label>
+                        <select id="new-section" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                            <option value="Operating activities">Operating activities</option>
+                            <option value="Investing activities">Investing activities</option>
+                            <option value="Financing activities">Financing activities</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Bank Transaction Type</label>
+                        <input type="hidden" id="new-type" value="withdrawal">
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button type="button" id="btn-tx-withdrawal" onclick="setTxType('withdrawal')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i> Withdrawal
+                            </button>
+                            <button type="button" id="btn-tx-deposit" onclick="setTxType('deposit')" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-arrow-down-to-bracket"></i> Deposit
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Amount (<span id="modal-currency-label">ETB</span>)</label>
+                        <input type="number" id="new-amount" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-600">Invoice / Receipt (From Storage or URL)</label>
+                    <div class="flex items-center gap-2">
+                        <label class="flex-1 flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-50 text-indigo-700 rounded-xl cursor-pointer transition-colors text-xs font-semibold">
+                            <i class="fa-solid fa-folder-open"></i>
+                            <span id="file-upload-label" class="truncate">Choose File from Device Storage</span>
+                            <input type="file" id="new-invoice-file" accept="image/*,.pdf" onchange="handleFileSelect(event)" class="hidden">
+                        </label>
+                        <button type="button" id="clear-file-btn" onclick="clearSelectedFile()" class="hidden px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer" title="Remove selected file">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                    <input type="text" id="new-invoice" placeholder="Or paste Google Drive / receipt URL (optional)" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none text-xs">
+                </div>
+                <div class="pt-3 flex justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium cursor-pointer">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm cursor-pointer">Save to Ledger</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Catalog & Settings Modal -->
+    <div id="catalog-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-indigo-600"></i> Transaction Catalog & Settings
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Add or delete dropdown items used when recording new transactions</p>
+                </div>
+                <button onclick="closeCatalogModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                <button type="button" id="cat-tab-descriptions" onclick="switchCatalogTab('descriptions')" class="flex-1 py-2 px-3 rounded-lg bg-indigo-600 text-white shadow-xs transition-all cursor-pointer">
+                    Subcategories / Descriptions
+                </button>
+                <button type="button" id="cat-tab-categories" onclick="switchCatalogTab('categories')" class="flex-1 py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                    Main Categories
+                </button>
+                <button type="button" id="cat-tab-banks" onclick="switchCatalogTab('banks')" class="flex-1 py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                    Bank Accounts
+                </button>
+            </div>
+
+            <form onsubmit="handleAddCatalogItem(event)" class="flex gap-2">
+                <input type="text" id="new-catalog-item-input" required placeholder="Type new item name to add..." class="flex-1 px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Add Item
+                </button>
+            </form>
+
+            <div class="border border-slate-200/80 rounded-xl overflow-hidden">
+                <div class="bg-slate-50 px-3.5 py-2 border-b border-slate-200 flex justify-between items-center text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <span id="catalog-list-heading">Catalog Items</span>
+                    <span id="catalog-item-count">0 items</span>
+                </div>
+                <div id="catalog-items-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 bg-white"></div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <button type="button" onclick="resetCatalogToDefault()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold transition-colors cursor-pointer">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Restore Default Catalog
+                </button>
+                <button type="button" onclick="closeCatalogModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-colors cursor-pointer">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Settings Modal -->
+    <div id="user-settings-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <div id="modal-user-avatar" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold text-sm flex items-center justify-center shadow-xs">
+                        SM
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">User Settings</h3>
+                        <p class="text-xs text-slate-500">Manage your profile, role permissions, and workspace preferences</p>
+                    </div>
+                </div>
+                <button onclick="closeUserSettingsModal()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="user-settings-form" onsubmit="handleSaveUserSettings(event)" class="space-y-3 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                        <input type="text" id="user-full-name" required placeholder="e.g., Abebe Bikila" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Role / Access Level</label>
+                        <select id="user-role" onchange="handleRolePresetChange()" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                            <option value="Finance Manager">Finance Manager (Full Access)</option>
+                            <option value="Accounts & Cash Flow Officer">Accounts & Cash Flow Officer (Ledger & Reports)</option>
+                            <option value="Auditor / Reviewer">Auditor / Reviewer (Audit & Read-Only)</option>
+                            <option value="Viewer">Viewer (Read-Only)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="role-permissions-card" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Role Permissions & Workspace Scope</span>
+                        <span id="role-badge-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">Officer</span>
+                    </div>
+                    <ul id="role-permissions-list" class="text-xs text-slate-600 space-y-1"></ul>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+                        <input type="email" id="user-email" placeholder="finance@servmed.com" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Default Office on New Entry</label>
+                        <select id="user-default-office" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                            <option value="Parent Company">Parent Company</option>
+                            <option value="Liaison Office">Liaison Office</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Display Currency Code</label>
+                        <select id="user-currency" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                            <option value="ETB">ETB (Ethiopian Birr)</option>
+                            <option value="USD">USD (US Dollar)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end pb-1">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="user-audit-alerts" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                            <span class="text-xs font-semibold text-slate-700">Highlight audit & missing receipt dots</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs">
+                    <button type="button" onclick="resetUserSettingsToDefault()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors cursor-pointer">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Reset Defaults
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeUserSettingsModal()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold cursor-pointer">Cancel</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-xs cursor-pointer">Save Settings</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Image / PDF Preview Modal -->
+    <div id="receipt-preview-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <div>
+                    <h3 id="preview-modal-title" class="text-base font-bold text-slate-900">Receipt Attachment</h3>
+                    <p id="preview-modal-subtitle" class="text-xs text-slate-500"></p>
+                </div>
+                <button onclick="closeReceiptPreview()" class="text-slate-400 hover:text-slate-600 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="preview-modal-body" class="max-h-[70vh] overflow-auto flex items-center justify-center bg-slate-50 rounded-xl p-3 border border-slate-200/70"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg">Action completed</span>
+    </div>
+
+    <script>
+        const DEFAULT_LEDGER_DATA = [
+            { id: "1", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "April 30, 2025", desc: "Opening balance", cat: "Cash Fund", type: "Cash Fund", section: "Financing activities", deposit: 11819299.73, withdrawal: 0, balance: 11819299.73, invoice: "https://drive.google.com/file/d/1HKjHfHjYBIHx2L6xtreYQmpvQ1srr8py/view?usp=drive_link" },
+            { id: "2", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "May 8, 2025", desc: "Keras Belay Mt", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 16000.00, balance: 11803299.73, invoice: "https://drive.google.com/file/d/1f6XetmTUPzplP9x2G4myWs3o62HjrJVY/view?usp=drive_link" },
+            { id: "3", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "May 8, 2025", desc: "Exp pack one", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 12000.00, balance: 11791299.73, invoice: "https://drive.google.com/file/d/1f6XetmTUPzplP9x2G4myWs3o62HjrJVY/view?usp=drive_link" },
+            { id: "4", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "May 31, 2025", desc: "For Rental Agreement", cat: "Licensing & Legal Fees", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 2845.95, balance: 11788453.78, invoice: "https://drive.google.com/file/d/1HEaY06kK-L8l7OYedk40z_aSh8Zt_Mpj/view?usp=sharing" },
+            { id: "5", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "May 31, 2025", desc: "Office Rent", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 449190.00, balance: 11339263.78, invoice: "https://drive.google.com/file/d/1MXStuxPDwn1yDseaOaXM1BLWpiQp-ClC/view?usp=drive_link" },
+            { id: "6", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 3, 2025", desc: "Opening balance", cat: "Cash Fund", type: "Cash Fund", section: "Financing activities", deposit: 9678141.00, withdrawal: 0, balance: 21017404.78, invoice: "" },
+            { id: "7", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 5, 2025", desc: "License", cat: "Licensing & Legal Fees", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 100.00, balance: 21017304.78, invoice: "https://drive.google.com/file/d/1TQCOvt3DquQP-LvfR784cApohX2Qojpv/view?usp=drive_link" },
+            { id: "8", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 5, 2025", desc: "License", cat: "Licensing & Legal Fees", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 100.00, balance: 21017204.78, invoice: "https://drive.google.com/file/d/1OEOqmjumfWdu-wudI0auFwwwKpYKafPP/view?usp=drive_link" },
+            { id: "9", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 6, 2025", desc: "Air Ticket travel to jimma", cat: "Air Travel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 22956.00, balance: 20994248.78, invoice: "https://drive.google.com/file/d/1SpOLh-3t_Lw_vFpAlCP3Ip02xk6PvjZ2/view?usp=sharing" },
+            { id: "10", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 6, 2025", desc: "Bank Service Charge", cat: "Banking & Financial Charges", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 3.45, balance: 20994245.33, invoice: "https://drive.google.com/file/d/1SpOLh-3t_Lw_vFpAlCP3Ip02xk6PvjZ2/view?usp=sharing" },
+            { id: "11", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 6, 2025", desc: "Air Ticket travel to Jinka", cat: "Air Travel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 78600.00, balance: 20915645.33, invoice: "https://drive.google.com/file/d/17hwmht3DndN5r2-QY1oEMRlJp217qvwq/view?usp=sharing" },
+            { id: "12", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 6, 2025", desc: "Bank Service Charge", cat: "Banking & Financial Charges", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 5.75, balance: 20915639.58, invoice: "https://drive.google.com/file/d/17hwmht3DndN5r2-QY1oEMRlJp217qvwq/view?usp=sharing" },
+            { id: "13", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 6, 2025", desc: "Air Ticket travel to Aksum", cat: "Air Travel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 61061.00, balance: 20854578.58, invoice: "https://drive.google.com/file/d/1Q2eAbDHsFj8pxCxp-63BWerlBsEKpPIy/view?usp=drive_link" },
+            { id: "14", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 6, 2025", desc: "Bank Service Charge", cat: "Banking & Financial Charges", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 5.75, balance: 20854572.83, invoice: "https://drive.google.com/file/d/1Q2eAbDHsFj8pxCxp-63BWerlBsEKpPIy/view?usp=drive_link" },
+            { id: "15", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 7, 2025", desc: "Metal Leg 2m Table", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 42999.65, balance: 20811573.18, invoice: "https://drive.google.com/file/d/142ydbpJjKlCYjILxc8y4ViWVXAH0ZRMP/view?usp=sharing" },
+            { id: "16", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 7, 2025", desc: "Metal Leg 120 Table", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 39999.99, balance: 20771573.19, invoice: "https://drive.google.com/file/d/142ydbpJjKlCYjILxc8y4ViWVXAH0ZRMP/view?usp=sharing" },
+            { id: "17", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 7, 2025", desc: "High Back Chair", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 20000.64, balance: 20751572.55, invoice: "https://drive.google.com/file/d/142ydbpJjKlCYjILxc8y4ViWVXAH0ZRMP/view?usp=sharing" },
+            { id: "18", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 7, 2025", desc: "795 Chair", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 18999.98, balance: 20732572.57, invoice: "https://drive.google.com/file/d/142ydbpJjKlCYjILxc8y4ViWVXAH0ZRMP/view?usp=sharing" },
+            { id: "19", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 7, 2025", desc: "Safety shoes purchase Samuel Tadesse Abebe", cat: "Safety & Security", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 10000.00, balance: 20722572.57, invoice: "https://drive.google.com/file/d/11hOg4zggywx5ShT7rL7-Ye36GkbxmpW3/view?usp=sharing" },
+            { id: "20", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 8, 2025", desc: "Fuel Plate No 4 OR28107", cat: "Vehicle Fuel/Travel Fuel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 14238.00, balance: 20708334.57, invoice: "https://drive.google.com/file/d/1BaXt_jphlmKM_hgOqaHCVfWc_9S6AuYl/view?usp=sharing" },
+            { id: "21", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 8, 2025", desc: "Efrem Tima Usamo", cat: "Furniture & Office Equipment", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 50000.00, balance: 20658334.57, invoice: "https://drive.google.com/file/d/1RnZh7hdrnpuNTMxkpb9h3kIdSHLikQqu/view?usp=sharing" },
+            { id: "22", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 9, 2025", desc: "Fuel Plate No 3 AA36547", cat: "Vehicle Fuel/Travel Fuel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 9249.84, balance: 20649084.73, invoice: "https://drive.google.com/file/d/1_AbNP6-S1TLzmoIWjbDZkvwFzrw7wTnC/view?usp=sharing" },
+            { id: "23", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 9, 2025", desc: "Perdiem allowance", cat: "Perdiem Allowance", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 7800.00, balance: 20641284.73, invoice: "https://drive.google.com/file/d/1FUDxAg444zf8bXmhpeuxFS_0PdIVZTCM/view?usp=sharing" },
+            { id: "24", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 11, 2025", desc: "Fuel Chero - Addis Ababa", cat: "Vehicle Fuel/Travel Fuel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 14244.00, balance: 20627040.73, invoice: "https://transactioninfo.ethiotelecom.et/receipt/CFB7SQG99J" },
+            { id: "25", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 11, 2025", desc: "Fuel Chero - Addis Ababa", cat: "Vehicle Fuel/Travel Fuel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 11864.00, balance: 20615176.73, invoice: "https://drive.google.com/file/d/1qSiS4xFdqUikeeQxg5oIIFtuYqDkW13H/view?usp=drive_link" },
+            { id: "26", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 17, 2025", desc: "License", cat: "Licensing & Legal Fees", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 650.00, balance: 20614526.73, invoice: "https://drive.google.com/file/d/1mrLsnaDmU6jZE_ZnnfBueva_NV3pFO6S/view?usp=drive_link" },
+            { id: "27", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 19, 2025", desc: "Printing Service", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 3300.00, balance: 20611226.73, invoice: "https://drive.google.com/file/d/1mJtD2Lx_Y3StezwTBbdGoIyrCGPsVGcB/view?usp=sharing" },
+            { id: "28", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 19, 2025", desc: "Room payment", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 29475.00, balance: 20581751.73, invoice: "https://drive.google.com/file/d/1nGotajTVkKgRjNDTQ4M1mqICCQ4EkvFT/view?usp=drive_link" },
+            { id: "29", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 19, 2025", desc: "Room payment", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 29475.00, balance: 20552276.73, invoice: "https://drive.google.com/file/d/1me3wRPn48Gj0wpm4bDMhbqymngxMh6aJ/view?usp=drive_link" },
+            { id: "30", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 19, 2025", desc: "Room payment", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 29475.00, balance: 20522801.73, invoice: "https://drive.google.com/file/d/17sPNIaYANb4xxcD9zCc7g2mloF0cuc4d/view?usp=drive_link" },
+            { id: "31", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 19, 2025", desc: "Room payment", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 29475.00, balance: 20493326.73, invoice: "https://drive.google.com/file/d/1qv5ateVyY_eJullrF7MmvxBb-V-ZOZvQ/view?usp=drive_link" },
+            { id: "32", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 19, 2025", desc: "Pocket Money", cat: "Miscellaneous expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 100000.00, balance: 20393326.73, invoice: "NO Invoice" },
+            { id: "33", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 19, 2025", desc: "Printing service", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 3300.01, balance: 20390026.72, invoice: "https://drive.google.com/file/d/1XuTbSirYoAu930QHZeSHUo_7ZjH_Claj/view?usp=drive_link" },
+            { id: "34", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 20, 2025", desc: "Car rent", cat: "Vehicle Fuel/Travel Fuel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 101200.00, balance: 20288826.72, invoice: "https://drive.google.com/file/d/1OLGFz_d71rV7ERTxBoF14mtX-1Dg8yNz/view?usp=drive_link" },
+            { id: "35", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 20, 2025", desc: "Supply and installation of 10mm clear temp glass", cat: "Office/Admin Expenses", type: "Expense", section: "Investing activities", deposit: 0, withdrawal: 11442.50, balance: 20277384.22, invoice: "https://drive.google.com/file/d/1qUFo5DMITrhNB5Z_GFXIOcYNiIXISNIB/view?usp=drive_link" },
+            { id: "36", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 21, 2025", desc: "Refund (Bank To Bank Transfer)", cat: "Bank To Bank Transfer", type: "Bank to bank transfer", section: "Financing activities", deposit: 0, withdrawal: 0, balance: 20277384.22, invoice: "https://drive.google.com/file/d/12uTBiEXsNU0eY3D5Gz6OPQcrHjICc7xb/view?usp=drive_link" },
+            { id: "37", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 21, 2025", desc: "Dust bin purchase", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 3400.00, balance: 20273984.22, invoice: "https://drive.google.com/file/d/1CAWvyyccP6ZpPUKWpt6okvibTETi51qQ/view?usp=drive_linkk" },
+            { id: "38", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 23, 2025", desc: "Refund (Bank To Bank Transfer)", cat: "Bank To Bank Transfer", type: "Bank to bank transfer", section: "Financing activities", deposit: 0, withdrawal: 0, balance: 20273984.22, invoice: "https://drive.google.com/file/d/1uz7R1DknTnS-vWHekxOA7uAxqALPWPnS/view?usp=drive_link" },
+            { id: "39", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 24, 2025", desc: "A4 paper and puncher, stapler", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 12499.98, balance: 20261484.24, invoice: "https://drive.google.com/file/d/1V6B_j4aJ08gWsx5a6SVEmGZk52eYk0FX/view?usp=drive_link" },
+            { id: "40", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 26, 2025", desc: "Wifi Modem sichuan single band", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 4996.00, balance: 20256488.24, invoice: "https://drive.google.com/file/d/10vmB17-lzkNeqk5ALPaEcRAiSjzBwozO/view?usp=drive_link" },
+            { id: "41", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 28, 2025", desc: "Hotel accommodation payment", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 17685.00, balance: 20238803.24, invoice: "https://drive.google.com/file/d/1vJADv51DoMkvK6tVjQ4YzSYiU8bMHOBy/view?usp=drive_link" },
+            { id: "42", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 30, 2025", desc: "Thermometer purchase", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 1600.00, balance: 20237203.24, invoice: "https://drive.google.com/file/d/1iyDdf0qOH_Cq3jQNh9sQVncqSWsQlyNa/view?usp=drive_link" },
+            { id: "43", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 30, 2025", desc: "Fire extinguisher and first aid kit purchase", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 8250.00, balance: 20228953.24, invoice: "https://drive.google.com/file/d/1AudhMJj-Ar-yOMISlzJ66QRVoT4YMuPl/view?usp=drive_link" },
+            { id: "44", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "June 30, 2025", desc: "Printings UHU", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 250.02, balance: 20228703.22, invoice: "https://drive.google.com/file/d/1yQyvQ_gO8ZNjeNZpPS4f_R-TcgOqlH0a/view?usp=drive_link" },
+            { id: "45", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 2, 2025", desc: "Loan Agreement", cat: "Licensing & Legal Fees", type: "Expense", section: "Financing activities", deposit: 0, withdrawal: 10900.00, balance: 20217803.22, invoice: "https://drive.google.com/file/d/1tYM9yoPeitoqFEmxasprrdGZLB-Banr4/view?usp=drive_link" },
+            { id: "46", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 2, 2025", desc: "Aluminium Accessories", cat: "Office partition work", type: "Expense", section: "Investing activities", deposit: 0, withdrawal: 39724.34, balance: 20178078.88, invoice: "https://drive.google.com/file/d/1uJWP0xC_9OZnhcnas9-3EqNAU81vuOKQ/view?usp=drive_link" },
+            { id: "47", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 2, 2025", desc: "Refund (Bank To Bank Transfer)", cat: "Bank To Bank Transfer", type: "Bank to bank transfer", section: "Financing activities", deposit: 0, withdrawal: 0, balance: 20178078.88, invoice: "https://drive.google.com/file/d/1AjOsL4np3_Jw56BegXl2C4j8N5dDotWt/view?usp=sharing" },
+            { id: "47b", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 2, 2025", desc: "Refund (Bank To Bank Transfer)", cat: "Bank To Bank Transfer", type: "Bank to bank transfer", section: "Financing activities", deposit: 0, withdrawal: 0, balance: 20178078.88, invoice: "" },
+            { id: "48", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "Aluminium Profile", cat: "Office/Admin Expenses", type: "Expense", section: "Investing activities", deposit: 0, withdrawal: 29153.88, balance: 20148925.00, invoice: "https://drive.google.com/file/d/183EiO9E937SJZF3OXIl6w6aT-YnWehBi/view?usp=drive_link" },
+            { id: "49", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "License", cat: "Licensing & Legal Fees", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 100.00, balance: 20148825.00, invoice: "https://drive.google.com/file/d/11sMgjQt8KGn2z_zZSMMkAiTgsR_cBvxC/view?usp=drive_link" },
+            { id: "50", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "Fuel from Mekele to Sekota", cat: "Vehicle Fuel/Travel Fuel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 21600.00, balance: 20127225.00, invoice: "" },
+            { id: "51", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "Perdiem allowance for Kufa", cat: "Perdiem Allowance", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 7000.00, balance: 20120225.00, invoice: "" },
+            { id: "52", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "Perdiem allowance for Biruk", cat: "Perdiem Allowance", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 7000.00, balance: 20113225.00, invoice: "" },
+            { id: "53", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "Room payment for Owusu Piadu", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 11790.00, balance: 20101435.00, invoice: "" },
+            { id: "54", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "Room payment for Armand", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 58950.00, balance: 20042485.00, invoice: "" },
+            { id: "55", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 4, 2025", desc: "Epson L3250 Printer", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 35000.00, balance: 20007485.00, invoice: "https://drive.google.com/file/d/19HoG8LuOGTQfv5J-4jast5jDz2cKkfdK/view?usp=drive_link" },
+            { id: "56", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Car rent For Sekota Travel", cat: "Car Rent & Travel Fuel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 56000.00, balance: 19951485.00, invoice: "" },
+            { id: "57", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Bed Room service to Sekota Travel for Biruk", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 500.00, balance: 19950985.00, invoice: "https://drive.google.com/file/d/1DtHJbmd1pO5O-Zqc7rdh_aZ-9jwxkDTf/view?usp=sharing" },
+            { id: "58", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Bed Room service to Sekota Travel for Kufa", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 600.00, balance: 19950385.00, invoice: "https://drive.google.com/file/d/1kjmdWlQ3Om_Mfi5cNa5TNFIW-qfA9WMn/view?usp=sharing" },
+            { id: "59", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Bed Room service to Mekele for Kufa", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 1000.00, balance: 19949385.00, invoice: "https://drive.google.com/file/d/10BhpC4xShxtCxeqvW-ktJWVU-OHYoA0t/view?usp=sharing" },
+            { id: "60", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Bed Room service to Axum Travel for Biruk", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 2000.00, balance: 19947385.00, invoice: "https://drive.google.com/file/d/1X5hINX1tuqXvo5LvlTLB804NAdxl-YAb/view?usp=sharing" },
+            { id: "61", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Epson L3250 Printer Cable", cat: "Office/Admin Expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 600.00, balance: 19946785.00, invoice: "https://drive.google.com/file/d/1ubsZJXlEcF6kakEPNoSnTdEQxvBtBv-M/view?usp=sharing" },
+            { id: "62", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Pocket Money for Armand", cat: "Miscellaneous expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 69369.87, balance: 19877415.13, invoice: "NO Invoice" },
+            { id: "63", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 9, 2025", desc: "Bed Room service to Mekele Travel for Biruk", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 1000.00, balance: 19876415.13, invoice: "https://drive.google.com/file/d/1FVysSHWmBW2e0kYEWbiz0sfWqHq482u1/view?usp=sharing" },
+            { id: "64", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 11, 2025", desc: "Pocket Money for Owusu Piadu", cat: "Miscellaneous expenses", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 50000.00, balance: 19826415.13, invoice: "https://drive.google.com/file/d/1n2HFdxUDJKkJw6LfBKTtPxppD0CDTbaC/view?usp=sharing" },
+            { id: "65", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Digital AC Clamp meter 400 ampere", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Operating activities", deposit: 0, withdrawal: 7848.00, balance: 19818567.13, invoice: "https://drive.google.com/file/d/1REU9GH03t2yWpWKKFLSW1T1XVia5VyXK/view?usp=sharing" },
+            { id: "66", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Measuring tape", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Operating activities", deposit: 0, withdrawal: 2740.00, balance: 19815827.13, invoice: "https://drive.google.com/file/d/1REU9GH03t2yWpWKKFLSW1T1XVia5VyXK/view?usp=sharing" },
+            { id: "67", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Perdiem allowance for Biruk to Mekele to Sekota", cat: "Perdiem Allowance", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 1000.00, balance: 19814827.13, invoice: "https://drive.google.com/file/d/1nb6sSRjkSzW1qDSDz6F4W2jE8CduSbr1/view?usp=sharing" },
+            { id: "68", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Perdiem allowance for Kufa to Mekele to Sekota", cat: "Perdiem Allowance", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 1000.00, balance: 19813827.13, invoice: "https://drive.google.com/file/d/1BitZN0uC1L8dp4uXO4XbIk7uSQxzgsMK/view?usp=sharing" },
+            { id: "69", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Perdiem allowance for Biruk to Jinka", cat: "Perdiem Allowance", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 6000.00, balance: 19807827.13, invoice: "https://drive.google.com/file/d/1nb6sSRjkSzW1qDSDz6F4W2jE8CduSbr1/view?usp=sharing" },
+            { id: "70", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Air Ticket for Biruk and Kufa from Addis Ababa to Mekele", cat: "Air Travel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 28342.00, balance: 19779485.13, invoice: "https://drive.google.com/file/d/169RwSMrckUN8ll2EKIj6nfYUlBgjtY0L/view?usp=sharing" },
+            { id: "71", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Air Ticket change for Biruk from Addis Ababa to Mekele", cat: "Air Travel", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 4617.00, balance: 19774868.13, invoice: "https://drive.google.com/file/d/1Xc6DbohZ-KOrmnFF55LR-PRip8y_ngZL/view?usp=sharing" },
+            { id: "72", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Salary for July 2025 to Enjocha Kindu", cat: "Salary Expense", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 4621.87, balance: 19770246.26, invoice: "https://drive.google.com/file/d/1c0g6whpnjdjTKo-rTXfsrVs4fo3FkeE_/view?usp=sharing" },
+            { id: "73", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Salary for July up to Sep 2025 to Zerihun Zekareyas", cat: "Salary Expense", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 21740.00, balance: 19748506.26, invoice: "https://drive.google.com/file/d/1c0g6whpnjdjTKo-rTXfsrVs4fo3FkeE_/view?usp=sharing" },
+            { id: "74", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Salary for June 2025 to Melaku Tilahun", cat: "Salary Expense", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 33486.67, balance: 19715019.59, invoice: "https://drive.google.com/file/d/1c0g6whpnjdjTKo-rTXfsrVs4fo3FkeE_/view?usp=sharing" },
+            { id: "75", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 14, 2025", desc: "Window Glass purchase", cat: "Office partition work", type: "Expense", section: "Investing activities", deposit: 0, withdrawal: 36867.44, balance: 19678152.15, invoice: "https://drive.google.com/file/d/1DtRsfQHASWEBOI3ojOH5GXTX_j8YIxsL/view?usp=sharing" },
+            { id: "76", office: "Liaison Office", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 16, 2025", desc: "Two Group table with chair", cat: "Furniture & Office Equipment", type: "Fixed Asset", section: "Investing activities", deposit: 0, withdrawal: 172480.00, balance: 19505672.15, invoice: "https://drive.google.com/file/d/1LCn2awTzoRTXgiPPbN2fNHJTZK7jF4xy/view?usp=sharing" },
+            { id: "77", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 22, 2025", desc: "Armand for d/f accommodation", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 17940.00, balance: 19487732.15, invoice: "https://drive.google.com/file/d/1TBxtU1ZKy_-6Lukf_q5KLsEOz0ZI9_5j/view?usp=sharing" },
+            { id: "78", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 22, 2025", desc: "Salary for Samuel Tadesse", cat: "Salary Expense", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 85000.00, balance: 19402732.15, invoice: "https://drive.google.com/file/d/1XHJae40KQ_Ka_6WfViRmIZkkPwjMQf33/view?usp=sharing" },
+            { id: "79", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 22, 2025", desc: "Salary for Kufa Lufa", cat: "Salary Expense", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 150000.00, balance: 19252732.15, invoice: "https://drive.google.com/file/d/1w-jro9OYtrQLlGDssg_6jw8N-S8OFaUA/view?usp=sharing" },
+            { id: "80", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 24, 2025", desc: "To Owusu for d/f accommodation", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 94357.00, balance: 19158375.15, invoice: "https://drive.google.com/file/d/1dDF5nojOqvHnW8H2B8CSO4bfj3TvG59f/view?usp=sharing" },
+            { id: "81", office: "Parent Company", bank: "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)", date: "July 24, 2025", desc: "Armand for d/f accommodation", cat: "Room Payment / Accommodation", type: "Expense", section: "Operating activities", deposit: 0, withdrawal: 78500.00, balance: 19079875.15, invoice: "" }
+        ];
+
+        let ledgerData = [...DEFAULT_LEDGER_DATA];
+        let isGoogleAppsScriptEnv = false;
+
+        let categoryChartInstance = null;
+        let officeChartInstance = null;
+        let balanceChartInstance = null;
+        let currentReportType = 'executive';
+        let currentReportExportData = [];
+
+        const DEFAULT_CATALOG = {
+            descriptions: [
+                "Office Rent",
+                "Salary Expense",
+                "Air Ticket Travel",
+                "Room Payment / Accommodation",
+                "Perdiem Allowance",
+                "Vehicle Fuel / Travel Fuel",
+                "Car Rent",
+                "Printing & Stationery",
+                "License & Legal Fees",
+                "Furniture & Office Equipment",
+                "Office Partition & Glass Work",
+                "Pocket Money",
+                "Bank Service Charge",
+                "Opening Balance",
+                "Bank To Bank Transfer / Refund"
+            ],
+            categories: [
+                "Office/Admin Expenses",
+                "Salary Expense",
+                "Room Payment / Accommodation",
+                "Air Travel",
+                "Vehicle Fuel/Travel Fuel",
+                "Perdiem Allowance",
+                "Furniture & Office Equipment",
+                "Office partition work",
+                "Licensing & Legal Fees",
+                "Miscellaneous expenses",
+                "Safety & Security",
+                "Banking & Financial Charges",
+                "Cash Fund",
+                "Bank To Bank Transfer"
+            ],
+            banks: [
+                "Commercial Bank of Ethiopia — 1000701613493 (1110-01-01)",
+                "Awash Bank — Servmed Operating Acct",
+                "Dashen Bank — Servmed Trading Acct",
+                "Bank of Abyssinia — Servmed Acct",
+                "Telebirr / Mobile Banking — Servmed",
+                "Petty Cash / Cash Safe"
+            ]
+        };
+
+        const CATALOG_STORAGE_KEY = 'servmed_tx_catalog_v1';
+        let txCatalog = loadCatalog();
+        let activeCatalogTab = 'descriptions';
+
+        const ROLE_PROFILES = {
+            "Finance Manager": {
+                badge: "Admin / Manager",
+                canAddTx: true,
+                canEditCatalog: true,
+                canExport: true,
+                defaultAuditDots: true,
+                permissions: [
+                    "Record new bank deposits & withdrawals",
+                    "Add or delete items in the Transaction Catalog",
+                    "Generate & export all financial reports and CSVs"
+                ]
+            },
+            "Accounts & Cash Flow Officer": {
+                badge: "Operations",
+                canAddTx: true,
+                canEditCatalog: true,
+                canExport: true,
+                defaultAuditDots: true,
+                permissions: [
+                    "Record daily ledger entries & attach receipts",
+                    "Manage subcategories, categories & bank accounts",
+                    "View reports, statements, analytics & audit alerts"
+                ]
+            },
+            "Auditor / Reviewer": {
+                badge: "Compliance",
+                canAddTx: false,
+                canEditCatalog: false,
+                canExport: true,
+                defaultAuditDots: true,
+                permissions: [
+                    "Full access to Audit & Compliance flags and reports",
+                    "Export ledger and report CSV files for review",
+                    "Ledger entries and catalog items locked (read-only)"
+                ]
+            },
+            "Viewer": {
+                badge: "Read-Only",
+                canAddTx: false,
+                canEditCatalog: false,
+                canExport: false,
+                defaultAuditDots: false,
+                permissions: [
+                    "Browse ledger, cash flow statement & visual analytics",
+                    "Transaction entry, catalog edits & CSV exports restricted"
+                ]
+            }
+        };
+
+        const DEFAULT_USER_SETTINGS = {
+            fullName: "Servmed Finance User",
+            role: "Accounts & Cash Flow Officer",
+            email: "accounts@servmedtrading.com",
+            defaultOffice: "Parent Company",
+            currency: "ETB",
+            showAuditDots: true
+        };
+        const USER_SETTINGS_KEY = 'servmed_user_settings_v1';
+        let userSettings = loadUserSettings();
+
+        function getRoleProfile(roleName) {
+            return ROLE_PROFILES[roleName] || ROLE_PROFILES["Accounts & Cash Flow Officer"];
+        }
+
+        function renderRolePermissionsPreview(roleName, syncAuditCheckbox = false) {
+            const profile = getRoleProfile(roleName);
+            const pill = document.getElementById('role-badge-pill');
+            const list = document.getElementById('role-permissions-list');
+            if (pill) pill.textContent = profile.badge;
+            if (list) {
+                list.innerHTML = profile.permissions.map(p => `
+                    <li class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-indigo-600 text-[11px] mt-0.5"></i>
+                        <span>${escapeHtml(p)}</span>
+                    </li>
+                `).join('');
+            }
+            if (syncAuditCheckbox) {
+                const auditCheckbox = document.getElementById('user-audit-alerts');
+                if (auditCheckbox) auditCheckbox.checked = profile.defaultAuditDots;
+            }
+        }
+
+        function handleRolePresetChange() {
+            const selectedRole = document.getElementById('user-role').value;
+            renderRolePermissionsPreview(selectedRole, true);
+        }
+
+        function loadUserSettings() {
+            try {
+                const raw = localStorage.getItem(USER_SETTINGS_KEY);
+                if (!raw) return { ...DEFAULT_USER_SETTINGS };
+                const parsed = JSON.parse(raw);
+                return {
+                    fullName: parsed.fullName || DEFAULT_USER_SETTINGS.fullName,
+                    role: parsed.role || DEFAULT_USER_SETTINGS.role,
+                    email: parsed.email || DEFAULT_USER_SETTINGS.email,
+                    defaultOffice: parsed.defaultOffice || DEFAULT_USER_SETTINGS.defaultOffice,
+                    currency: parsed.currency || DEFAULT_USER_SETTINGS.currency,
+                    showAuditDots: typeof parsed.showAuditDots === 'boolean' ? parsed.showAuditDots : DEFAULT_USER_SETTINGS.showAuditDots
+                };
+            } catch (err) {
+                return { ...DEFAULT_USER_SETTINGS };
+            }
+        }
+
+        function saveUserSettings() {
+            try {
+                localStorage.setItem(USER_SETTINGS_KEY, JSON.stringify(userSettings));
+            } catch (err) {}
+        }
+
+        function getUserInitials(name) {
+            const parts = String(name || 'SM').trim().split(/\s+/).filter(Boolean);
+            if (parts.length === 0) return 'SM';
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function applyUserSettingsUI() {
+            const initials = getUserInitials(userSettings.fullName);
+            const profile = getRoleProfile(userSettings.role);
+            const headerAvatar = document.getElementById('header-user-avatar');
+            const headerName = document.getElementById('header-user-name');
+            const modalAvatar = document.getElementById('modal-user-avatar');
+            const kpiCurr = document.getElementById('kpi-currency-label');
+            const stmtCurr = document.getElementById('statement-currency-badge');
+            const modalCurr = document.getElementById('modal-currency-label');
+
+            if (headerAvatar) headerAvatar.textContent = initials;
+            if (headerName) headerName.textContent = `${userSettings.fullName} · ${profile.badge}`;
+            if (modalAvatar) modalAvatar.textContent = initials;
+            if (kpiCurr) kpiCurr.textContent = userSettings.currency;
+            if (stmtCurr) stmtCurr.textContent = `Currency: ${userSettings.currency}`;
+            if (modalCurr) modalCurr.textContent = userSettings.currency;
+
+            const addBtn = document.querySelector('button[onclick="openAddModal()"]');
+            const catalogBtn = document.querySelector('button[onclick="openCatalogModal()"]');
+            const exportBtn = document.querySelector('button[onclick="exportCSV()"]');
+
+            if (addBtn) {
+                addBtn.disabled = !profile.canAddTx;
+                addBtn.classList.toggle('opacity-45', !profile.canAddTx);
+                addBtn.classList.toggle('cursor-not-allowed', !profile.canAddTx);
+                addBtn.title = profile.canAddTx ? "Record new transaction" : `Restricted for ${userSettings.role}`;
+            }
+            if (catalogBtn) {
+                catalogBtn.disabled = !profile.canEditCatalog;
+                catalogBtn.classList.toggle('opacity-45', !profile.canEditCatalog);
+                catalogBtn.classList.toggle('cursor-not-allowed', !profile.canEditCatalog);
+                catalogBtn.title = profile.canEditCatalog ? "Customize Add Transaction Catalog & Settings" : `Restricted for ${userSettings.role}`;
+            }
+            if (exportBtn) {
+                exportBtn.disabled = !profile.canExport;
+                exportBtn.classList.toggle('opacity-45', !profile.canExport);
+                exportBtn.classList.toggle('cursor-not-allowed', !profile.canExport);
+                exportBtn.title = profile.canExport ? "Export full ledger CSV" : `Restricted for ${userSettings.role}`;
+            }
+        }
+
+        function openUserSettingsModal() {
+            document.getElementById('user-full-name').value = userSettings.fullName;
+            document.getElementById('user-role').value = userSettings.role;
+            document.getElementById('user-email').value = userSettings.email;
+            document.getElementById('user-default-office').value = userSettings.defaultOffice;
+            document.getElementById('user-currency').value = userSettings.currency;
+            document.getElementById('user-audit-alerts').checked = userSettings.showAuditDots;
+            document.getElementById('modal-user-avatar').textContent = getUserInitials(userSettings.fullName);
+            renderRolePermissionsPreview(userSettings.role, false);
+            document.getElementById('user-settings-modal').classList.remove('hidden');
+        }
+
+        function closeUserSettingsModal() {
+            document.getElementById('user-settings-modal').classList.add('hidden');
+        }
+
+        function handleSaveUserSettings(e) {
+            e.preventDefault();
+            userSettings = {
+                fullName: document.getElementById('user-full-name').value.trim() || DEFAULT_USER_SETTINGS.fullName,
+                role: document.getElementById('user-role').value.trim(),
+                email: document.getElementById('user-email').value.trim(),
+                defaultOffice: document.getElementById('user-default-office').value,
+                currency: document.getElementById('user-currency').value,
+                showAuditDots: document.getElementById('user-audit-alerts').checked
+            };
+            saveUserSettings();
+            applyUserSettingsUI();
+            refreshAll();
+            closeUserSettingsModal();
+            showToast("User settings saved");
+        }
+
+        function resetUserSettingsToDefault() {
+            userSettings = { ...DEFAULT_USER_SETTINGS };
+            saveUserSettings();
+            applyUserSettingsUI();
+            openUserSettingsModal();
+            refreshAll();
+            showToast("User settings reset to default");
+        }
+
+        function loadCatalog() {
+            try {
+                const raw = localStorage.getItem(CATALOG_STORAGE_KEY);
+                if (!raw) {
+                    return {
+                        descriptions: [...DEFAULT_CATALOG.descriptions],
+                        categories: [...DEFAULT_CATALOG.categories],
+                        banks: [...DEFAULT_CATALOG.banks]
+                    };
+                }
+                const parsed = JSON.parse(raw);
+                return {
+                    descriptions: Array.isArray(parsed.descriptions) ? parsed.descriptions : [...DEFAULT_CATALOG.descriptions],
+                    categories: Array.isArray(parsed.categories) ? parsed.categories : [...DEFAULT_CATALOG.categories],
+                    banks: Array.isArray(parsed.banks) ? parsed.banks : [...DEFAULT_CATALOG.banks]
+                };
+            } catch (err) {
+                return {
+                    descriptions: [...DEFAULT_CATALOG.descriptions],
+                    categories: [...DEFAULT_CATALOG.categories],
+                    banks: [...DEFAULT_CATALOG.banks]
+                };
+            }
+        }
+
+        function saveCatalog() {
+            try {
+                localStorage.setItem(CATALOG_STORAGE_KEY, JSON.stringify(txCatalog));
+            } catch (err) {}
+        }
+
+        function populateTransactionCatalogDropdowns() {
+            const descSelect = document.getElementById('new-desc-select');
+            const catSelect = document.getElementById('new-cat');
+            const bankSelect = document.getElementById('new-bank');
+
+            const prevDesc = descSelect.value;
+            const prevCat = catSelect.value;
+            const prevBank = bankSelect.value;
+
+            descSelect.innerHTML = `<option value="" disabled ${!prevDesc ? 'selected' : ''}>Select a subcategory / description...</option>`;
+            txCatalog.descriptions.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item;
+                opt.textContent = item;
+                descSelect.appendChild(opt);
+            });
+            const customOpt = document.createElement('option');
+            customOpt.value = '__CUSTOM__';
+            customOpt.textContent = '+ Other (Type Custom Description)...';
+            descSelect.appendChild(customOpt);
+            if (prevDesc && (txCatalog.descriptions.includes(prevDesc) || prevDesc === '__CUSTOM__')) {
+                descSelect.value = prevDesc;
+            }
+
+            catSelect.innerHTML = '';
+            txCatalog.categories.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item;
+                opt.textContent = item;
+                catSelect.appendChild(opt);
+            });
+            if (prevCat && txCatalog.categories.includes(prevCat)) {
+                catSelect.value = prevCat;
+            }
+
+            bankSelect.innerHTML = '';
+            txCatalog.banks.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item;
+                opt.textContent = item;
+                bankSelect.appendChild(opt);
+            });
+            if (prevBank && txCatalog.banks.includes(prevBank)) {
+                bankSelect.value = prevBank;
+            }
+        }
+
+        function openCatalogModal(tabName) {
+            if (tabName && ['descriptions', 'categories', 'banks'].includes(tabName)) {
+                activeCatalogTab = tabName;
+            }
+            switchCatalogTab(activeCatalogTab);
+            document.getElementById('catalog-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('new-catalog-item-input').focus(), 50);
+        }
+
+        function closeCatalogModal() {
+            document.getElementById('catalog-modal').classList.add('hidden');
+            populateTransactionCatalogDropdowns();
+        }
+
+        function switchCatalogTab(tabName) {
+            activeCatalogTab = tabName;
+            ['descriptions', 'categories', 'banks'].forEach(t => {
+                const btn = document.getElementById(`cat-tab-${t}`);
+                if (t === tabName) {
+                    btn.className = "flex-1 py-2 px-3 rounded-lg bg-indigo-600 text-white shadow-xs transition-all cursor-pointer";
+                } else {
+                    btn.className = "flex-1 py-2 px-3 rounded-lg text-slate-600 hover:text-slate-900 transition-all cursor-pointer";
+                }
+            });
+
+            const headings = {
+                descriptions: "Subcategory / Description Items",
+                categories: "Main Category Items",
+                banks: "Bank Account Items"
+            };
+            const placeholders = {
+                descriptions: "e.g., Internet & Telecom Bill, Fuel Purchase...",
+                categories: "e.g., Utilities, Medical Supplies...",
+                banks: "e.g., CBE — Liaison Acct 1000..."
+            };
+            document.getElementById('catalog-list-heading').textContent = headings[tabName];
+            document.getElementById('new-catalog-item-input').placeholder = placeholders[tabName];
+            renderCatalogItemsList();
+        }
+
+        function renderCatalogItemsList() {
+            const listEl = document.getElementById('catalog-items-list');
+            const items = txCatalog[activeCatalogTab] || [];
+            document.getElementById('catalog-item-count').textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">No items in this list yet. Add one above.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map((item, idx) => `
+                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50 transition-colors">
+                    <span class="text-xs sm:text-sm font-medium text-slate-800 break-all">${escapeHtml(item)}</span>
+                    <button type="button" onclick="deleteCatalogItem(${idx})" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1" title="Delete item">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i> Delete
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function handleAddCatalogItem(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-catalog-item-input');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const list = txCatalog[activeCatalogTab];
+            const exists = list.some(existing => existing.toLowerCase() === val.toLowerCase());
+            if (exists) {
+                showToast("That item already exists in the catalog");
+                return;
+            }
+
+            list.unshift(val);
+            saveCatalog();
+            populateTransactionCatalogDropdowns();
+            renderCatalogItemsList();
+            input.value = '';
+            input.focus();
+            showToast(`Added "${val}" to catalog`);
+        }
+
+        function deleteCatalogItem(index) {
+            const list = txCatalog[activeCatalogTab];
+            if (!list || index < 0 || index >= list.length) return;
+            const removed = list.splice(index, 1)[0];
+            saveCatalog();
+            populateTransactionCatalogDropdowns();
+            renderCatalogItemsList();
+            showToast(`Deleted "${removed}" from catalog`);
+        }
+
+        function resetCatalogToDefault() {
+            txCatalog = {
+                descriptions: [...DEFAULT_CATALOG.descriptions],
+                categories: [...DEFAULT_CATALOG.categories],
+                banks: [...DEFAULT_CATALOG.banks]
+            };
+            saveCatalog();
+            populateTransactionCatalogDropdowns();
+            renderCatalogItemsList();
+            showToast("Catalog restored to default items");
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function formatMoney(num) {
+            return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+        }
+
+        function parseLedgerDate(dateStr) {
+            if (!dateStr) return null;
+            const parsed = new Date(dateStr.trim());
+            if (!isNaN(parsed.getTime())) {
+                return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+            }
+            return null;
+        }
+
+        function formatDisplayDate(isoStr) {
+            if (!isoStr) return '';
+            const [y, m, d] = isoStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function resetReportDates() {
+            document.getElementById('report-date-from').value = '2025-04-30';
+            document.getElementById('report-date-to').value = '2025-12-31';
+            renderReport(currentReportType);
+        }
+
+        function getAuditFlags(item) {
+            const flags = [];
+            const inv = (item.invoice || "").trim();
+            if (!inv || inv.toLowerCase() === "no invoice") {
+                if (item.withdrawal > 0) {
+                    flags.push({ type: "Missing Receipt", detail: "Outflow recorded without attached invoice link.", severity: "high" });
+                } else if (item.deposit > 0) {
+                    flags.push({ type: "Missing Deposit Slip", detail: "Deposit recorded without supporting document.", severity: "medium" });
+                }
+            }
+            if (item.type === "Fixed Asset" && item.section === "Operating activities") {
+                flags.push({ type: "Section Misclassification", detail: "Fixed Asset is categorized under Operating instead of Investing activities.", severity: "medium" });
+            }
+            if (item.deposit === 0 && item.withdrawal === 0) {
+                flags.push({ type: "Zero-Value Entry", detail: "Bank-to-bank refund log with 0.00 amount.", severity: "low" });
+            }
+            return flags;
+        }
+
+        function updateKPIs() {
+            const totalDeposits = ledgerData.reduce((acc, row) => acc + row.deposit, 0);
+            const totalWithdrawals = ledgerData.reduce((acc, row) => acc + row.withdrawal, 0);
+            const latestBalance = ledgerData.length > 0 ? ledgerData[ledgerData.length - 1].balance : 0;
+
+            let alertCount = 0;
+            ledgerData.forEach(item => {
+                alertCount += getAuditFlags(item).length;
+            });
+
+            document.getElementById('kpi-balance').textContent = formatMoney(latestBalance);
+            document.getElementById('kpi-deposits').textContent = formatMoney(totalDeposits);
+            document.getElementById('kpi-withdrawals').textContent = formatMoney(totalWithdrawals);
+            document.getElementById('kpi-tx-count').textContent = `Across ${ledgerData.length} recorded entries`;
+            document.getElementById('kpi-missing-invoices').textContent = `${alertCount} Alerts`;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('ledger-tbody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-400">No matching transactions found.</td></tr>`;
+                document.getElementById('table-showing-count').textContent = 'Showing 0 entries';
+                return;
+            }
+
+            data.forEach(row => {
+                const flags = getAuditFlags(row);
+                const officeBadge = row.office === "Liaison Office"
+                    ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200/60">Liaison</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200/60">Parent</span>`;
+
+                const bankLabel = row.bank ? row.bank.split('—')[0].trim() : 'Commercial Bank';
+
+                let sectionColor = "text-slate-500";
+                if (row.section === "Operating activities") sectionColor = "text-indigo-600";
+                else if (row.section === "Investing activities") sectionColor = "text-amber-600";
+                else if (row.section === "Financing activities") sectionColor = "text-emerald-600";
+
+                const inv = (row.invoice || "").trim();
+                let receiptHtml = `<span class="text-xs text-slate-400 italic">None</span>`;
+                if (inv.startsWith("blob:")) {
+                    const safeName = (row.fileName || "Receipt File").replace(/'/g, "\\'");
+                    const safeDesc = (row.desc || "").replace(/'/g, "\\'");
+                    receiptHtml = `<button onclick="openReceiptPreview('${inv}', '${safeName}', '${safeDesc}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors cursor-pointer"><i class="fa-solid fa-file-image"></i> File</button>`;
+                } else if (inv.startsWith("http")) {
+                    receiptHtml = `<a href="${inv}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> View</a>`;
+                }
+
+                const alertDot = (userSettings.showAuditDots && flags.length > 0)
+                    ? `<span title="${flags.map(f => f.type).join(', ')}" class="ml-1.5 inline-block w-2 h-2 rounded-full bg-amber-400"></span>`
+                    : '';
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/90 transition-colors";
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-mono text-xs text-slate-400">${escapeHtml(row.id)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap text-xs font-medium text-slate-600">${escapeHtml(row.date)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <div>${officeBadge}</div>
+                        <div class="text-[10px] font-medium text-slate-400 mt-1"><i class="fa-solid fa-building-columns mr-1"></i>${escapeHtml(bankLabel)}</div>
+                    </td>
+                    <td class="py-3 px-4 max-w-xs">
+                        <div class="font-semibold text-slate-800 flex items-center">${escapeHtml(row.desc)}${alertDot}</div>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="text-xs font-medium text-slate-700">${escapeHtml(row.cat)}</div>
+                        <div class="text-[11px] font-medium ${sectionColor}">${escapeHtml(row.section)}</div>
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-xs ${row.deposit > 0 ? 'text-emerald-600 font-semibold' : 'text-slate-300'}">
+                        ${row.deposit > 0 ? '+' + formatMoney(row.deposit) : '—'}
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-xs ${row.withdrawal > 0 ? 'text-rose-600 font-semibold' : 'text-slate-300'}">
+                        ${row.withdrawal > 0 ? '-' + formatMoney(row.withdrawal) : '—'}
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono text-xs font-semibold text-slate-800">
+                        ${formatMoney(row.balance)}
+                    </td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                        ${receiptHtml}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('table-showing-count').textContent = `Showing ${data.length} of ${ledgerData.length} entries`;
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('filter-search').value.toLowerCase();
+            const office = document.getElementById('filter-office').value;
+            const section = document.getElementById('filter-section').value;
+            const invoiceStatus = document.getElementById('filter-invoice').value;
+
+            const filtered = ledgerData.filter(row => {
+                const matchSearch = row.desc.toLowerCase().includes(search) ||
+                                    row.cat.toLowerCase().includes(search) ||
+                                    row.id.toLowerCase().includes(search) ||
+                                    row.date.toLowerCase().includes(search);
+                const matchOffice = office === "ALL" || row.office === office;
+                const matchSection = section === "ALL" || row.section === section;
+
+                const hasLink = (row.invoice || "").trim().startsWith("http") || (row.invoice || "").trim().startsWith("blob:");
+                let matchInvoice = true;
+                if (invoiceStatus === "HAS_INVOICE") matchInvoice = hasLink;
+                if (invoiceStatus === "NO_INVOICE") matchInvoice = !hasLink;
+
+                return matchSearch && matchOffice && matchSection && matchInvoice;
+            });
+
+            renderTable(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-office').value = 'ALL';
+            document.getElementById('filter-section').value = 'ALL';
+            document.getElementById('filter-invoice').value = 'ALL';
+            applyFilters();
+        }
+
+        function renderCashFlowStatement() {
+            const sections = ["Operating activities", "Investing activities", "Financing activities"];
+            const container = document.getElementById('cash-flow-statement-body');
+            container.innerHTML = '';
+
+            let netChange = 0;
+
+            sections.forEach(sec => {
+                const rows = ledgerData.filter(r => r.section === sec);
+                const catMap = {};
+                let secTotal = 0;
+
+                rows.forEach(r => {
+                    const net = r.deposit - r.withdrawal;
+                    if (!catMap[r.cat]) catMap[r.cat] = 0;
+                    catMap[r.cat] += net;
+                    secTotal += net;
+                });
+
+                netChange += secTotal;
+
+                let itemsHtml = '';
+                Object.entries(catMap).sort((a, b) => a[1] - b[1]).forEach(([cat, val]) => {
+                    itemsHtml += `
+                        <div class="flex justify-between py-2 border-b border-slate-100 text-slate-600">
+                            <span class="pl-4">${escapeHtml(cat)}</span>
+                            <span class="font-mono ${val >= 0 ? 'text-emerald-600' : 'text-slate-800'}">${val >= 0 ? formatMoney(val) : '(' + formatMoney(Math.abs(val)) + ')'}</span>
+                        </div>
+                    `;
+                });
+
+                const block = document.createElement('div');
+                block.className = "space-y-1";
+                block.innerHTML = `
+                    <h3 class="font-bold text-slate-900 bg-slate-50 px-3 py-2 rounded-lg uppercase text-xs tracking-wider">${escapeHtml(sec)}</h3>
+                    <div>${itemsHtml}</div>
+                    <div class="flex justify-between py-2.5 px-3 font-bold text-slate-900 bg-slate-50/60 rounded-lg">
+                        <span>Net Cash from ${escapeHtml(sec)}</span>
+                        <span class="font-mono ${secTotal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${secTotal >= 0 ? formatMoney(secTotal) : '(' + formatMoney(Math.abs(secTotal)) + ')'}
+                        </span>
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+
+            const summary = document.createElement('div');
+            summary.className = "pt-4 border-t-2 border-slate-800 space-y-2";
+            summary.innerHTML = `
+                <div class="flex justify-between items-center text-base font-bold text-slate-900">
+                    <span>Net Cash Position / Ending Bank Balance</span>
+                    <span class="font-mono text-lg text-indigo-600">${escapeHtml(userSettings.currency)} ${formatMoney(netChange)}</span>
+                </div>
+            `;
+            container.appendChild(summary);
+        }
+
+        function renderAuditList() {
+            const container = document.getElementById('audit-list');
+            container.innerHTML = '';
+
+            ledgerData.forEach(row => {
+                const flags = getAuditFlags(row);
+                flags.forEach(flag => {
+                    const badgeStyle = flag.severity === 'high'
+                        ? 'bg-rose-100 text-rose-700'
+                        : flag.severity === 'medium'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-slate-100 text-slate-700';
+
+                    const card = document.createElement('div');
+                    card.className = "bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between gap-2";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start gap-2">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${badgeStyle}">${escapeHtml(flag.type)}</span>
+                            <span class="text-xs font-mono text-slate-400">Row #${escapeHtml(row.id)} • ${escapeHtml(row.date)}</span>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-800">${escapeHtml(row.desc)}</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(flag.detail)}</p>
+                        </div>
+                        <div class="flex justify-between items-center pt-2 border-t border-slate-100 text-xs">
+                            <span class="text-slate-500">${escapeHtml(row.office)}</span>
+                            <span class="font-mono font-semibold text-slate-800">${escapeHtml(userSettings.currency)} ${formatMoney(row.withdrawal || row.deposit)}</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        function renderCharts() {
+            const catTotals = {};
+            ledgerData.forEach(r => {
+                if (r.withdrawal > 0) {
+                    catTotals[r.cat] = (catTotals[r.cat] || 0) + r.withdrawal;
+                }
+            });
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+            if (categoryChartInstance) categoryChartInstance.destroy();
+            categoryChartInstance = new Chart(document.getElementById('categoryChart'), {
+                type: 'bar',
+                data: {
+                    labels: sortedCats.map(c => c[0]),
+                    datasets: [{
+                        label: `Total Outflow (${userSettings.currency})`,
+                        data: sortedCats.map(c => c[1]),
+                        backgroundColor: '#4f46e5',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+                        y: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                    }
+                }
+            });
+
+            let liaisonOut = 0, parentOut = 0;
+            ledgerData.forEach(r => {
+                if (r.office === "Liaison Office") liaisonOut += r.withdrawal;
+                else parentOut += r.withdrawal;
+            });
+
+            if (officeChartInstance) officeChartInstance.destroy();
+            officeChartInstance = new Chart(document.getElementById('officeChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Parent Company Outflows', 'Liaison Office Outflows'],
+                    datasets: [{
+                        data: [parentOut, liaisonOut],
+                        backgroundColor: ['#7c3aed', '#0284c7'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 20, font: { size: 12 } } }
+                    }
+                }
+            });
+
+            if (balanceChartInstance) balanceChartInstance.destroy();
+            balanceChartInstance = new Chart(document.getElementById('balanceChart'), {
+                type: 'line',
+                data: {
+                    labels: ledgerData.map(r => `#${r.id} (${r.date.split(',')[0]})`),
+                    datasets: [{
+                        label: `Running Balance (${userSettings.currency})`,
+                        data: ledgerData.map(r => r.balance),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.25,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { maxTicksLimit: 12, font: { size: 10 } } },
+                        y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            const views = ['ledger', 'reports', 'statement', 'analytics', 'audit'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${v}`);
+                btn.classList.remove('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-xs');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'font-medium');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'font-semibold', 'shadow-xs');
+            activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'font-medium');
+
+            if (tabName === 'reports') renderReport(currentReportType);
+            if (tabName === 'analytics') renderCharts();
+            if (tabName === 'statement') renderCashFlowStatement();
+            if (tabName === 'audit') renderAuditList();
+        }
+
+        function selectReportType(type) {
+            currentReportType = type;
+            document.querySelectorAll('.rep-type-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'font-bold', 'shadow-xs');
+                btn.classList.add('bg-slate-100', 'text-slate-600', 'font-semibold');
+            });
+            const active = document.getElementById(`rep-btn-${type}`);
+            if (active) {
+                active.classList.add('bg-indigo-600', 'text-white', 'font-bold', 'shadow-xs');
+                active.classList.remove('bg-slate-100', 'text-slate-600', 'font-semibold');
+            }
+            renderReport(type);
+        }
+
+        function renderReport(type) {
+            const container = document.getElementById('report-output-container');
+            const fromVal = document.getElementById('report-date-from')?.value || '';
+            const toVal = document.getElementById('report-date-to')?.value || '';
+
+            let fromDate = null;
+            let toDate = null;
+            if (fromVal) {
+                const [y, m, d] = fromVal.split('-').map(Number);
+                fromDate = new Date(y, m - 1, d);
+            }
+            if (toVal) {
+                const [y, m, d] = toVal.split('-').map(Number);
+                toDate = new Date(y, m - 1, d);
+            }
+
+            const filteredData = ledgerData.filter(r => {
+                const rowDate = parseLedgerDate(r.date);
+                if (!rowDate) return true;
+                if (fromDate && rowDate < fromDate) return false;
+                if (toDate && rowDate > toDate) return false;
+                return true;
+            });
+
+            const periodText = (fromVal || toVal)
+                ? `${fromVal ? formatDisplayDate(fromVal) : 'Start'} – ${toVal ? formatDisplayDate(toVal) : 'Present'}`
+                : 'Apr 30 – Jul 24, 2025';
+
+            const badgeEl = document.getElementById('report-period-badge');
+            if (badgeEl) {
+                badgeEl.textContent = `${filteredData.length} of ${ledgerData.length} transactions in range`;
+            }
+
+            const totalInflows = filteredData.reduce((s, r) => s + r.deposit, 0);
+            const totalOutflows = filteredData.reduce((s, r) => s + r.withdrawal, 0);
+            const endingBalance = filteredData.length ? filteredData[filteredData.length - 1].balance : 0;
+            const curr = userSettings.currency;
+
+            const reportHeader = (title, subtitle) => `
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-5 gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">Servmed General Trading PLC • Official Financial Report</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${escapeHtml(title)}</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(subtitle)}</p>
+                    </div>
+                    <div class="text-left sm:text-right bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200/70">
+                        <div class="text-[11px] text-slate-400 font-semibold uppercase">Account 1000701613493</div>
+                        <div class="text-xs font-bold text-slate-700 mt-0.5">Period: ${escapeHtml(periodText)}</div>
+                    </div>
+                </div>
+            `;
+
+            if (filteredData.length === 0) {
+                currentReportExportData = [];
+                container.innerHTML = `
+                    ${reportHeader("No Transactions in Selected Date Window", "Adjust the From Date or Up To Date above to view matching records")}
+                    <div class="py-12 text-center text-slate-400 space-y-2">
+                        <i class="fa-regular fa-calendar-xmark text-3xl text-slate-300"></i>
+                        <p class="text-sm font-medium text-slate-600">No ledger entries found between ${escapeHtml(periodText)}.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (type === 'executive') {
+                const catMap = {};
+                filteredData.forEach(r => { if (r.withdrawal > 0) catMap[r.cat] = (catMap[r.cat] || 0) + r.withdrawal; });
+                const topCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+                currentReportExportData = [
+                    ["Report Period", periodText],
+                    ["Metric", `Value (${curr})`],
+                    ["Total Cash Inflows", totalInflows.toFixed(2)],
+                    ["Total Cash Outflows", totalOutflows.toFixed(2)],
+                    ["Period Closing Balance", endingBalance.toFixed(2)],
+                    ["Net Period Cash Flow", (totalInflows - totalOutflows).toFixed(2)]
+                ];
+
+                container.innerHTML = `
+                    ${reportHeader("Executive Financial Summary", "High-level liquidity, net cash flow, and top expenditure drivers")}
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/60">
+                            <div class="text-xs font-semibold text-emerald-800">Period Cash Inflows</div>
+                            <div class="text-xl font-extrabold text-emerald-700 mt-1 font-mono">${escapeHtml(curr)} ${formatMoney(totalInflows)}</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/60">
+                            <div class="text-xs font-semibold text-rose-800">Period Cash Disbursed</div>
+                            <div class="text-xl font-extrabold text-rose-700 mt-1 font-mono">${escapeHtml(curr)} ${formatMoney(totalOutflows)}</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/60">
+                            <div class="text-xs font-semibold text-indigo-800">Closing Balance in Period</div>
+                            <div class="text-xl font-extrabold text-indigo-700 mt-1 font-mono">${escapeHtml(curr)} ${formatMoney(endingBalance)}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-3">Top 5 Expenditure Categories (${escapeHtml(periodText)})</h3>
+                        <div class="space-y-3">
+                            ${topCats.map(([cat, amt]) => {
+                                const pct = totalOutflows > 0 ? ((amt / totalOutflows) * 100).toFixed(1) : '0.0';
+                                return `
+                                    <div>
+                                        <div class="flex justify-between text-xs font-semibold mb-1">
+                                            <span class="text-slate-700">${escapeHtml(cat)}</span>
+                                            <span class="font-mono text-slate-900">${escapeHtml(curr)} ${formatMoney(amt)} (${pct}%)</span>
+                                        </div>
+                                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-gradient-to-r from-indigo-600 to-violet-500 rounded-full" style="width: ${pct}%"></div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'office') {
+                const offices = ["Parent Company", "Liaison Office"];
+                const stats = offices.map(off => {
+                    const rows = filteredData.filter(r => r.office === off);
+                    const dep = rows.reduce((s, r) => s + r.deposit, 0);
+                    const wit = rows.reduce((s, r) => s + r.withdrawal, 0);
+                    const op = rows.filter(r => r.section === "Operating activities").reduce((s, r) => s + r.withdrawal, 0);
+                    const inv = rows.filter(r => r.section === "Investing activities").reduce((s, r) => s + r.withdrawal, 0);
+                    const fin = rows.filter(r => r.section === "Financing activities").reduce((s, r) => s + r.withdrawal, 0);
+                    return { off, count: rows.length, dep, wit, op, inv, fin, net: dep - wit };
+                });
+
+                currentReportExportData = [
+                    ["Report Period", periodText],
+                    ["Entity", "Transactions", "Deposits", "Operating Outflow", "Investing Outflow", "Financing Outflow", "Total Outflows", "Net Position"],
+                    ...stats.map(s => [s.off, s.count, s.dep.toFixed(2), s.op.toFixed(2), s.inv.toFixed(2), s.fin.toFixed(2), s.wit.toFixed(2), s.net.toFixed(2)])
+                ];
+
+                container.innerHTML = `
+                    ${reportHeader("Parent Company vs. Liaison Office Report", "Comparative cash allocation and spending breakdown by organizational unit")}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+                                    <th class="py-3 px-4">Organizational Unit</th>
+                                    <th class="py-3 px-4 text-center">Entries</th>
+                                    <th class="py-3 px-4 text-right">Deposits</th>
+                                    <th class="py-3 px-4 text-right">Operating</th>
+                                    <th class="py-3 px-4 text-right">Investing</th>
+                                    <th class="py-3 px-4 text-right">Financing</th>
+                                    <th class="py-3 px-4 text-right">Total Outflows</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${stats.map(s => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(s.off)}</td>
+                                        <td class="py-3.5 px-4 text-center text-xs font-semibold text-slate-600">${s.count}</td>
+                                        <td class="py-3.5 px-4 text-right font-mono text-emerald-600 font-semibold">${formatMoney(s.dep)}</td>
+                                        <td class="py-3.5 px-4 text-right font-mono text-slate-700">${formatMoney(s.op)}</td>
+                                        <td class="py-3.5 px-4 text-right font-mono text-slate-700">${formatMoney(s.inv)}</td>
+                                        <td class="py-3.5 px-4 text-right font-mono text-slate-700">${formatMoney(s.fin)}</td>
+                                        <td class="py-3.5 px-4 text-right font-mono text-rose-600 font-bold">${formatMoney(s.wit)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (type === 'monthly') {
+                const monthMap = {};
+                filteredData.forEach(r => {
+                    const parts = r.date.split(',');
+                    const monthName = parts[0].trim().split(' ')[0];
+                    const year = (parts[1] || '2025').trim();
+                    const key = `${monthName} ${year}`;
+                    if (!monthMap[key]) monthMap[key] = { month: key, count: 0, dep: 0, wit: 0, endBal: r.balance };
+                    monthMap[key].count++;
+                    monthMap[key].dep += r.deposit;
+                    monthMap[key].wit += r.withdrawal;
+                    monthMap[key].endBal = r.balance;
+                });
+
+                const rows = Object.values(monthMap);
+                currentReportExportData = [
+                    ["Report Period", periodText],
+                    ["Month", "Transactions", `Inflows (${curr})`, `Outflows (${curr})`, "Net Monthly Flow", "Ending Balance"],
+                    ...rows.map(m => [m.month, m.count, m.dep.toFixed(2), m.wit.toFixed(2), (m.dep - m.wit).toFixed(2), m.endBal.toFixed(2)])
+                ];
+
+                container.innerHTML = `
+                    ${reportHeader("Monthly Cash Flow Breakdown", "Chronological summary of monthly deposits, disbursements, and closing balances")}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+                                    <th class="py-3 px-4">Period</th>
+                                    <th class="py-3 px-4 text-center">Tx Count</th>
+                                    <th class="py-3 px-4 text-right">Cash Inflows</th>
+                                    <th class="py-3 px-4 text-right">Cash Outflows</th>
+                                    <th class="py-3 px-4 text-right">Net Change</th>
+                                    <th class="py-3 px-4 text-right">Closing Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${rows.map(m => {
+                                    const net = m.dep - m.wit;
+                                    return `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(m.month)}</td>
+                                            <td class="py-3.5 px-4 text-center text-xs text-slate-600">${m.count}</td>
+                                            <td class="py-3.5 px-4 text-right font-mono text-emerald-600 font-semibold">${formatMoney(m.dep)}</td>
+                                            <td class="py-3.5 px-4 text-right font-mono text-rose-600 font-semibold">${formatMoney(m.wit)}</td>
+                                            <td class="py-3.5 px-4 text-right font-mono font-bold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                                                ${net >= 0 ? '+' + formatMoney(net) : formatMoney(net)}
+                                            </td>
+                                            <td class="py-3.5 px-4 text-right font-mono font-bold text-slate-900">${formatMoney(m.endBal)}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (type === 'category') {
+                const catMap = {};
+                filteredData.forEach(r => {
+                    if (!catMap[r.cat]) catMap[r.cat] = { cat: r.cat, section: r.section, count: 0, dep: 0, wit: 0 };
+                    catMap[r.cat].count++;
+                    catMap[r.cat].dep += r.deposit;
+                    catMap[r.cat].wit += r.withdrawal;
+                });
+                const rows = Object.values(catMap).sort((a, b) => b.wit - a.wit);
+
+                currentReportExportData = [
+                    ["Report Period", periodText],
+                    ["Category", "Primary Section", "Entries", "Total Inflows", "Total Outflows", "% of Total Outflow"],
+                    ...rows.map(c => [c.cat, c.section, c.count, c.dep.toFixed(2), c.wit.toFixed(2), (totalOutflows > 0 ? ((c.wit / totalOutflows) * 100).toFixed(2) : "0.00") + "%"])
+                ];
+
+                container.innerHTML = `
+                    ${reportHeader("Category & Expense Distribution Report", "Complete breakdown across all ledger expense & asset categories")}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+                                    <th class="py-3 px-4">Main Category</th>
+                                    <th class="py-3 px-4">Statement Section</th>
+                                    <th class="py-3 px-4 text-center">Count</th>
+                                    <th class="py-3 px-4 text-right">Total Outflow</th>
+                                    <th class="py-3 px-4 text-right">Share %</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${rows.map(c => {
+                                    const pct = totalOutflows > 0 ? ((c.wit / totalOutflows) * 100).toFixed(1) : '0.0';
+                                    return `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(c.cat)}</td>
+                                            <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(c.section)}</td>
+                                            <td class="py-3 px-4 text-center text-xs text-slate-600">${c.count}</td>
+                                            <td class="py-3 px-4 text-right font-mono font-semibold text-slate-900">${formatMoney(c.wit)}</td>
+                                            <td class="py-3 px-4 text-right font-mono text-xs text-indigo-600 font-bold">${pct}%</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (type === 'personnel') {
+                const staffKeywords = ["Biruk", "Kufa", "Armand", "Owusu", "Samuel", "Enjocha", "Zerihun", "Melaku", "Efrem"];
+                const staffStats = staffKeywords.map(name => {
+                    const matched = filteredData.filter(r => r.desc.toLowerCase().includes(name.toLowerCase()));
+                    const total = matched.reduce((s, r) => s + r.withdrawal, 0);
+                    return { name, count: matched.length, total, items: matched };
+                }).filter(s => s.count > 0).sort((a, b) => b.total - a.total);
+
+                currentReportExportData = [
+                    ["Report Period", periodText],
+                    ["Personnel / Beneficiary", "Transaction Count", `Total Disbursed (${curr})`],
+                    ...staffStats.map(s => [s.name, s.count, s.total.toFixed(2)])
+                ];
+
+                container.innerHTML = `
+                    ${reportHeader("Staff, Payroll & Travel Disbursement Report", "Aggregated salaries, per diems, accommodations, and advances by individual")}
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${staffStats.map(s => `
+                            <div class="p-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 flex flex-col justify-between gap-3">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">
+                                            ${escapeHtml(s.name.substring(0, 2).toUpperCase())}
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(s.name)}</h4>
+                                            <span class="text-[11px] text-slate-500">${s.count} recorded disbursements</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pt-2 border-t border-slate-200/70 flex justify-between items-baseline">
+                                    <span class="text-xs text-slate-500">Total Disbursed</span>
+                                    <span class="font-mono font-extrabold text-indigo-700 text-base">${escapeHtml(curr)} ${formatMoney(s.total)}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        function exportCurrentReportCSV() {
+            const profile = getRoleProfile(userSettings.role);
+            if (!profile.canExport) {
+                showToast(`Report export is restricted for ${userSettings.role}`);
+                return;
+            }
+            if (!currentReportExportData || !currentReportExportData.length) return;
+            const csvContent = "data:text/csv;charset=utf-8," + currentReportExportData.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Servmed_Report_${currentReportType}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Exported ${currentReportType} report to CSV`);
+        }
+
+        let uploadedReceiptBlobUrl = null;
+        let uploadedReceiptFileName = null;
+
+        function toggleCustomDescInput() {
+            const select = document.getElementById('new-desc-select');
+            const customInput = document.getElementById('new-desc-custom');
+            if (select.value === '__CUSTOM__') {
+                customInput.classList.remove('hidden');
+                customInput.required = true;
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+                customInput.required = false;
+                customInput.value = '';
+            }
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (uploadedReceiptBlobUrl) {
+                URL.revokeObjectURL(uploadedReceiptBlobUrl);
+            }
+            uploadedReceiptBlobUrl = URL.createObjectURL(file);
+            uploadedReceiptFileName = file.name;
+            document.getElementById('file-upload-label').textContent = file.name;
+            document.getElementById('clear-file-btn').classList.remove('hidden');
+        }
+
+        function clearSelectedFile() {
+            if (uploadedReceiptBlobUrl) {
+                URL.revokeObjectURL(uploadedReceiptBlobUrl);
+            }
+            uploadedReceiptBlobUrl = null;
+            uploadedReceiptFileName = null;
+            document.getElementById('new-invoice-file').value = '';
+            document.getElementById('file-upload-label').textContent = 'Choose File from Device Storage';
+            document.getElementById('clear-file-btn').classList.add('hidden');
+        }
+
+        function openReceiptPreview(blobUrl, fileName, desc) {
+            document.getElementById('preview-modal-title').textContent = fileName;
+            document.getElementById('preview-modal-subtitle').textContent = desc;
+            const body = document.getElementById('preview-modal-body');
+            if (fileName.toLowerCase().endsWith('.pdf')) {
+                body.innerHTML = `<iframe src="${blobUrl}" class="w-full h-[60vh] rounded-lg border-0"></iframe>`;
+            } else {
+                body.innerHTML = `<img src="${blobUrl}" alt="${escapeHtml(fileName)}" class="max-h-[60vh] w-auto rounded-lg shadow-xs object-contain">`;
+            }
+            document.getElementById('receipt-preview-modal').classList.remove('hidden');
+        }
+
+        function closeReceiptPreview() {
+            document.getElementById('receipt-preview-modal').classList.add('hidden');
+        }
+
+        function openAddModal() {
+            const profile = getRoleProfile(userSettings.role);
+            if (!profile.canAddTx) {
+                showToast(`Your role (${userSettings.role}) is read-only`);
+                return;
+            }
+            populateTransactionCatalogDropdowns();
+            document.getElementById('new-office').value = userSettings.defaultOffice || 'Parent Company';
+            if (!document.getElementById('new-date').value) {
+                document.getElementById('new-date').value = '2025-07-25';
+            }
+            setTxType('withdrawal');
+            document.getElementById('add-modal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('add-modal').classList.add('hidden');
+        }
+
+        function setTxType(type) {
+            document.getElementById('new-type').value = type;
+            const btnW = document.getElementById('btn-tx-withdrawal');
+            const btnD = document.getElementById('btn-tx-deposit');
+            if (type === 'withdrawal') {
+                btnW.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1";
+                btnD.className = "py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1";
+            } else {
+                btnD.className = "py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1";
+                btnW.className = "py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer flex items-center justify-center gap-1";
+            }
+        }
+
+        function handleAddTransaction(e) {
+            e.preventDefault();
+            const rawDate = document.getElementById('new-date').value;
+            const date = rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate)
+                ? formatDisplayDate(rawDate)
+                : (rawDate || "July 25, 2025");
+            const office = document.getElementById('new-office').value;
+            const bank = document.getElementById('new-bank').value;
+            const descSelect = document.getElementById('new-desc-select').value;
+            const desc = descSelect === '__CUSTOM__'
+                ? document.getElementById('new-desc-custom').value.trim()
+                : descSelect;
+            const cat = document.getElementById('new-cat').value;
+            const section = document.getElementById('new-section').value;
+            const txType = document.getElementById('new-type').value;
+            const amount = parseFloat(document.getElementById('new-amount').value);
+            const urlInvoice = document.getElementById('new-invoice').value.trim();
+
+            const finalInvoice = uploadedReceiptBlobUrl || urlInvoice || "NO Invoice";
+            const savedFileName = uploadedReceiptFileName || "";
+
+            const lastBalance = ledgerData.length > 0 ? ledgerData[ledgerData.length - 1].balance : 0;
+            const deposit = txType === 'deposit' ? amount : 0;
+            const withdrawal = txType === 'withdrawal' ? amount : 0;
+            const newBalance = lastBalance + deposit - withdrawal;
+            const nextId = String(ledgerData.length + 1);
+
+            const newEntry = {
+                id: nextId,
+                office,
+                bank,
+                date,
+                desc,
+                cat,
+                type: txType === 'deposit' ? 'Cash Fund' : 'Expense',
+                section,
+                deposit,
+                withdrawal,
+                balance: newBalance,
+                invoice: finalInvoice,
+                fileName: savedFileName
+            };
+
+            ledgerData.push(newEntry);
+
+            uploadedReceiptBlobUrl = null;
+            uploadedReceiptFileName = null;
+            document.getElementById('file-upload-label').textContent = 'Choose File from Device Storage';
+            document.getElementById('clear-file-btn').classList.add('hidden');
+            document.getElementById('new-desc-custom').classList.add('hidden');
+
+            closeAddModal();
+            document.getElementById('add-tx-form').reset();
+            document.getElementById('new-date').value = rawDate || '2025-07-25';
+            setTxType('withdrawal');
+            refreshAll();
+
+            if (isGoogleAppsScriptEnv && window.google && google.script && google.script.run) {
+                google.script.run
+                    .withSuccessHandler(function() {
+                        showToast(`Synced ${txType === 'deposit' ? 'Deposit' : 'Withdrawal'} #${nextId} to Google Sheet`);
+                    })
+                    .withFailureHandler(function(err) {
+                        showToast("Saved locally (Sheet sync error: " + (err && err.message ? err.message : "check permissions") + ")");
+                    })
+                    .appendLedgerEntry(newEntry);
+            } else {
+                showToast(`Bank ${txType === 'deposit' ? 'Deposit' : 'Withdrawal'} #${nextId} added to ledger`);
+            }
+        }
+
+        function exportCSV() {
+            const profile = getRoleProfile(userSettings.role);
+            if (!profile.canExport) {
+                showToast(`CSV export is restricted for ${userSettings.role}`);
+                return;
+            }
+            const headers = ["ID", "Bank Account", "Office", "Date", "Description", "Main Category", "Cash Flow Section", "Deposit", "Withdrawal", "Balance", "Invoice Link"];
+            const rows = ledgerData.map(r => [
+                r.id,
+                `"${r.bank || 'Commercial Bank of Ethiopia — 1000701613493'}"`,
+                `"${r.office}"`,
+                `"${r.date}"`,
+                `"${r.desc.replace(/"/g, '""')}"`,
+                `"${r.cat}"`,
+                `"${r.section}"`,
+                r.deposit.toFixed(2),
+                r.withdrawal.toFixed(2),
+                r.balance.toFixed(2),
+                `"${r.invoice || ''}"`
+            ]);
+
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Servmed_Cash_Flow_Ledger.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("CSV exported successfully");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function refreshAll() {
+            updateKPIs();
+            applyFilters();
+            renderReport(currentReportType);
+            renderCashFlowStatement();
+            renderAuditList();
+        }
+
+        function setSyncBadge(modeText, isConnected) {
+            const badge = document.getElementById('gs-sync-badge');
+            if (!badge) return;
+            if (isConnected) {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/80";
+                badge.innerHTML = `<i class="fa-solid fa-table"></i> ${escapeHtml(modeText)}`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200/60";
+                badge.innerHTML = `<i class="fa-brands fa-google-drive"></i> ${escapeHtml(modeText)}`;
+            }
+        }
+
+        function initGoogleSheetSync() {
+            if (window.google && google.script && google.script.run) {
+                isGoogleAppsScriptEnv = true;
+                setSyncBadge("Google Sheet Connected", true);
+                google.script.run
+                    .withSuccessHandler(function(entries) {
+                        if (Array.isArray(entries) && entries.length > 0) {
+                            ledgerData = entries;
+                            refreshAll();
+                            showToast(`Loaded ${entries.length} rows from Google Sheet`);
+                        } else {
+                            google.script.run
+                                .withSuccessHandler(function(seedRes) {
+                                    if (seedRes && seedRes.seededCount > 0) {
+                                        showToast(`Initialized Google Sheet with ${seedRes.seededCount} rows`);
+                                    }
+                                })
+                                .seedLedgerEntries(DEFAULT_LEDGER_DATA);
+                        }
+                    })
+                    .withFailureHandler(function() {
+                        setSyncBadge("Apps Script Local", false);
+                    })
+                    .getLedgerEntries();
+            } else {
+                setSyncBadge("Standalone Web App", false);
+            }
+        }
+
+        window.onload = function() {
+            applyUserSettingsUI();
+            populateTransactionCatalogDropdowns();
+            refreshAll();
+            initGoogleSheetSync();
+        };
+    </script>
+</body>
+</html>
